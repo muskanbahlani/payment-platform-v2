@@ -4,8 +4,10 @@ from fastapi import FastAPI, Header
 from pydantic import BaseModel, Field
 
 from payments.store import find_by_key, save_payment
+from payments.webhooks import router as webhook_router
 
 app = FastAPI(title="Payment Platform V2")
+app.include_router(webhook_router)
 
 
 class CardPayment(BaseModel):
