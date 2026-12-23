@@ -1,7 +1,9 @@
-from fastapi import FastAPI
+from typing import Annotated
+
+from fastapi import FastAPI, Header
 from pydantic import BaseModel, Field
 
-from payments.store import save_payment
+from payments.store import find_by_key, save_payment
 
 app = FastAPI(title="Payment Platform V2")
 
@@ -17,5 +19,11 @@ def health():
 
 
 @app.post("/payments/card", status_code=201)
-def pay_by_card(payment: CardPayment):
-    return save_payment("card", payment.amount_in_paise, "succeeded")
+def pay_by_card(
+    payment: CardPayment,
+    idempotency_key: Annotated[str, Header(min_length=1)],
+):
+    earlier = find_by_key(idempotency_key)
+    if earlier:
+        return earlier
+    return save_payment("card", payment.amount_in_paise, "succeeded", idempotency_key)

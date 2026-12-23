@@ -4,9 +4,14 @@ from itertools import count
 
 _ids = count(1)
 payments: dict[int, dict] = {}
+_by_key: dict[str, dict] = {}
 
 
-def save_payment(method: str, amount_in_paise: int, status: str) -> dict:
+def find_by_key(idempotency_key: str) -> dict | None:
+    return _by_key.get(idempotency_key)
+
+
+def save_payment(method: str, amount_in_paise: int, status: str, idempotency_key: str) -> dict:
     payment = {
         "id": next(_ids),
         "method": method,
@@ -14,4 +19,5 @@ def save_payment(method: str, amount_in_paise: int, status: str) -> dict:
         "status": status,
     }
     payments[payment["id"]] = payment
+    _by_key[idempotency_key] = payment
     return payment
